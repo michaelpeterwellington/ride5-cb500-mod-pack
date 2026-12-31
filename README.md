@@ -56,7 +56,7 @@ To race: **Race > Race Creator > My Competitions**. A track can take up to two m
 | **You're not on the list** | Type your name and race number, and the number is painted on your bike |
 | **Pick Michael Wellington** | The white 159, which nobody else gets |
 
-All the 2026 Bemsee riders are on the list, but only the top 29 race on the grid. Pick one of the others, or type your own name, and you take the place of a rider picked at random in each season.
+All the 2026 Bemsee riders are on the list with their real race numbers, taken from the [TSL results](https://www.tsl-timing.com/Results/bmcrc/2026), but only the top 29 race on the grid. Pick one of the others, or type your own name, and you take the place of a rider picked at random in each season.
 
 To change your choice, run the installer again.
 
