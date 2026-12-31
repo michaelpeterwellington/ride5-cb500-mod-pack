@@ -30,20 +30,21 @@ def swap(t,who):
     return ''.join(S)
 def player(t,full):
     f,_,l=full.partition(' '); S=segs(t); S[0],k=re.subn(r'("riderInfo"\s*:\s*\{\s*"key"\s*:\s*"None",\s*"name"\s*:\s*")[^"]*("\s*,\s*"surname"\s*:\s*")[^"]*(")',lambda m:m[1]+esc(f)+m[2]+esc(l)+m[3],S[0]); assert k==1; return ''.join(S)
-def pick(t,num): # the rival who already has this number, or else anyone
+def pick(t,num,last=''): # the rival who already has this number, or else the one from last time, or else anyone
     L=json.loads(t)['params']['competitors']['competitors_list']['competitors_list'][1:]; G=[ALL[int(c['competitorSelection']['bikeData']['bikeCustomization']['elaboration']['cHASSIS'][-2:])-4] for c in L]
-    return random.choice([q for q in G if q[0]==num] or G)[1]
+    return random.choice([q for q in G if q[0]==num] or [q for q in G if q[1]==last] or G)[1]
 def base(): return [body(r)[1] for r in parts(open(os.path.join(H,'season.bin'),'rb').read())[1]]
 def whole(s): s=s.strip(); return int(s) if s.isascii() and s.isdigit() else 0
 def ischoice(who,full): return ME[1].lower() in (who.lower(),'' if who else full.strip().lower())
 def extra(who): return next(((n,x) for n,x in EXTRA if x.lower()==who.lower()),None) # a rider who is not on a grid
 def choice(f):
-    "rider, name, number and the riders picked at random for the two seasons (chosen once and kept in the file)"
+    "rider, name, number and the riders picked at random for the two seasons (kept in the file, also for the next version)"
     c=[x.strip() for x in open(f,encoding='utf-16' if open(f,'rb').read(2)==b'\xff\xfe' else 'utf-8').read().split('\n')]+['']*4; who='' if c[0]==NONE else c[0]; num=whole(c[2]); e=extra(who)
     if e: who='';num=e[0]; c[1]=c[1] or e[1]
     P=c[3].split('|') if c[3] else []
     if who or ischoice(who,c[1]): return who,c[1],0,[]
-    if len(P)!=len(NAMES): P=[pick(t,num) for t in base()]; open(f,'w',encoding='utf-8').write('\n'.join([c[0],c[1],c[2],'|'.join(P)])+'\n')
+    O=P if len(P)==len(NAMES) else ['']*len(NAMES); P=[pick(t,num,o) for t,o in zip(base(),O)] # an update keeps your place on the grid, so a season you have started goes on as it was
+    if P!=O: open(f,'w',encoding='utf-8').write('\n'.join([c[0],c[1],c[2],'|'.join(P)])+'\n')
     return who,c[1],num,P
 def topaint(f):
     "{paint: number} for build_mod.py: the paints that get the player's own number"

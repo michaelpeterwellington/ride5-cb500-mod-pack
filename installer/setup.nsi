@@ -5,6 +5,7 @@ Unicode true
 !include nsDialogs.nsh
 !include FileFunc.nsh
 !include WordFunc.nsh
+!include TextFunc.nsh
 !macro Opt NAME VAR ; reads /NAME="a b" and "/NAME=a b" (some shells quote the whole option)
   ${GetParameters} $0
   ${GetOptions} $0 "/${NAME}=" ${VAR}
@@ -21,6 +22,10 @@ Var hList
 Var hName
 Var Num
 Var hNum
+Var Given ; 1 = the choice came from the command line
+Var Last ; 1 = the page is filled in from the last install
+Var Place ; the random grid places of the last install
+Var Utf16
 Name "CB500 mod pack for RIDE 5"
 OutFile "${OUT}"
 RequestExecutionLevel user
@@ -41,8 +46,54 @@ Page custom RiderPage RiderLeave
 !define PAK "ride5\Content\Paks\pakchunk999-WindowsNoEditor_P.pak"
 !define NOTLISTED "I'm not on the list"
 !define SAVES "$LOCALAPPDATA\Ride5\Saved\SaveGames\RCPersonalPresets.sav"
+; one line of the last install's choice.txt, from the open file $R0 into VAR (the file is UTF-16 or UTF-8)
+!macro ReadChoice VAR
+  ${If} $Utf16 = 1
+    FileReadUTF16LE $R0 $R1
+  ${Else}
+    FileRead $R0 $R2
+    System::Call 'kernel32::MultiByteToWideChar(i 65001, i 0, m R2, i -1, w .R1, i ${NSIS_MAX_STRLEN})'
+  ${EndIf}
+  ${TrimNewLines} "$R1" ${VAR}
+!macroend
+Function LastChoice ; what was chosen in the version that is installed now, unless the command line says otherwise
+  StrCpy $Place ""
+  ${If} $Given = 1
+  ${OrIfNot} ${FileExists} "$INSTDIR\BHRmod\season\choice.txt"
+    Return
+  ${EndIf}
+  ClearErrors
+  FileOpen $R0 "$INSTDIR\BHRmod\season\choice.txt" r
+  ${If} ${Errors}
+    Return
+  ${EndIf}
+  FileReadByte $R0 $R1
+  StrCpy $Utf16 0
+  ${If} $R1 = 255
+    StrCpy $Utf16 1
+  ${EndIf}
+  FileSeek $R0 0 SET
+  !insertmacro ReadChoice $R3
+  !insertmacro ReadChoice $R4
+  !insertmacro ReadChoice $R5
+  !insertmacro ReadChoice $Place
+  FileClose $R0
+  ${If} $R3 == ""
+    StrCpy $R3 "${NOTLISTED}"
+  ${EndIf}
+  ${If} $Last <> 1 ; going back and forth in the pages keeps what was typed
+    StrCpy $Rider $R3
+    StrCpy $Me $R4
+    StrCpy $Num $R5
+    StrCpy $Last 1
+  ${EndIf}
+FunctionEnd
 Function RiderPage
-  !insertmacro MUI_HEADER_TEXT "Are you one of these riders?" "If you are, you ride your own bike and number. If not, tell us your number."
+  ${If} $Last = 1
+    !insertmacro MUI_HEADER_TEXT "Still the same rider?" "This is what you chose last time. Press Install to keep it, or change it."
+  ${Else}
+    !insertmacro MUI_HEADER_TEXT "Are you one of these riders?" "If you are, you ride your own bike and number. If not, tell us your number."
+  ${EndIf}
   nsDialogs::Create 1018
   Pop $0
   ${NSD_CreateLabel} 0 0 100% 28u "If your name is on the list, pick it. You then ride as yourself with your number, and Michael Wellington (159) joins the grid. If it is not, leave this as it is and give your own number: it is painted on your bike."
@@ -102,6 +153,11 @@ Function .onInit
   !insertmacro Opt RIDER $Rider
   !insertmacro Opt NAME $Me
   !insertmacro Opt NUMBER $Num
+  StrCpy $Given 0
+  StrCpy $Last 0
+  ${If} "$Rider$Me$Num" != ""
+    StrCpy $Given 1
+  ${EndIf}
   ${If} $Rider == ""
     StrCpy $Rider "${NOTLISTED}"
   ${EndIf}
@@ -126,6 +182,7 @@ Function CheckGame
     MessageBox MB_OK|MB_ICONINFORMATION "RIDE 5 has no saved game on this PC yet, so the two seasons have nowhere to go.$\r$\n$\r$\nStart RIDE 5 once, get to its main menu and close it. Then come back here and press Next again." /SD IDOK
     Abort
   ${EndIf}
+  Call LastChoice
 FunctionEnd
 Section
   ${IfNot} ${FileExists} "$INSTDIR\ride5\Content\Paks\pakchunk0-WindowsNoEditor.pak"
@@ -142,6 +199,7 @@ Section
     SetErrorLevel 4
     Abort "Another mod already uses pakchunk999. Move it away first. Nothing was changed."
   ${EndIf}
+  Call LastChoice
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\pack"
   File /r "${PACK}\*.*"
@@ -149,7 +207,7 @@ Section
   File /r "${PY}\*.*"
   SetOutPath "$PLUGINSDIR"
   FileOpen $1 "$PLUGINSDIR\choice.txt" w
-  FileWriteUTF16LE /BOM $1 "$Rider$\r$\n$Me$\r$\n$Num$\r$\n"
+  FileWriteUTF16LE /BOM $1 "$Rider$\r$\n$Me$\r$\n$Num$\r$\n$Place$\r$\n"
   FileClose $1
   DetailPrint "Building the mod from your game. This takes a few minutes..."
   nsExec::ExecToLog '"$PLUGINSDIR\py\python.exe" -u "$PLUGINSDIR\pack\build_mod.py" "$INSTDIR" "$INSTDIR\BHRmod\build" --choice "$PLUGINSDIR\choice.txt"'

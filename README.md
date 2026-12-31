@@ -60,6 +60,14 @@ All the 2026 Bemsee riders are on the list with their real race numbers, taken f
 
 To change your choice, run the installer again.
 
+## Updating
+
+Close RIDE 5 and run the new installer over the old version. There's no need to uninstall first.
+
+- It remembers your name, number and place on the grid.
+- A season you've started carries on, with your points and results.
+- Your other competitions stay, and the old competitions file is backed up.
+
 ## Remove
 
 Run **Uninstall CB500 mod.exe** in the RIDE 5 folder. Your other competitions stay.
