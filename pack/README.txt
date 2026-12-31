@@ -5,8 +5,12 @@ Anglesey, Mallory Park) and two seasons with numbered rivals: "British Historic 
 the grid) and "Bemsee 2027" (24 races, 30 on the grid).
 
 ARE YOU ONE OF THE RIDERS?
-  Pick your name in the installer. You ride your own number and colours, and Michael Wellington (159) takes
-  your place on the grid. To change it later, run the installer again.
+  Pick your name in the installer. You ride with your own number, and Michael Wellington (159) joins the grid.
+  All the 2026 Bemsee riders are on the list, but only the top 29 are on the grid. Pick one of the others
+  and you take the place of a rider picked at random.
+  If you are not on the list, type your name and race number. The number is painted on your bike, and you
+  take the place of a rider picked at random. Only Michael Wellington rides the white 159.
+  To change it later, run the installer again.
 
 Free, for private use. Not made or endorsed by Milestone. It contains no files from the game: it builds
 the mod from your own copy. Please share this installer, never the finished .pak file.
@@ -19,6 +23,8 @@ INSTALL
     python3 build_mod.py "<RIDE 5 folder>"         then copy the finished .pak into ride5/Content/Paks
     python3 season.py add "<SaveGames folder>"     adds both seasons; your old save file is copied first
                                                    (add --rider "Name from the list" or --name "Your name")
+    For your own number: write a text file with an empty first line, your name on line 2 and the number on line 3,
+    and add --choice "<that file>" to both commands.
 
 PLAY
   Race > Race Creator > My Competitions

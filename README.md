@@ -40,13 +40,25 @@ The shape follows photos of the real bike: two-cylinder engine, high-level exhau
 1. Start RIDE 5 once if you never have, then close it.
 2. Download **CB500-mod-for-RIDE-5-setup.exe** from [Releases](../../releases/latest).
 3. Run it. It isn't signed, so Windows may warn you: choose *More info*, then *Run anyway*.
-4. Check the RIDE 5 folder. If your name is on the rider list, pick it to ride your own number. Otherwise type your name and you ride the white 159.
+4. Check the RIDE 5 folder, then say who you are (see [Your bike and number](#your-bike-and-number)).
 
 It builds the mod from your own copy of the game, which takes a few minutes and needs about 6 GB free.
 
 To race: **Race > Race Creator > My Competitions**. A track can take up to two minutes to load.
 
 **Play offline only while the mod is installed.**
+
+## Your bike and number
+
+| In the installer | What you get |
+| --- | --- |
+| **Pick your name from the list** | You ride with your own number |
+| **You're not on the list** | Type your name and race number, and the number is painted on your bike |
+| **Pick Michael Wellington** | The white 159, which nobody else gets |
+
+All the 2026 Bemsee riders are on the list, but only the top 29 race on the grid. Pick one of the others, or type your own name, and you take the place of a rider picked at random in each season.
+
+To change your choice, run the installer again.
 
 ## Remove
 

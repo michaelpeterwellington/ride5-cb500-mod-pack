@@ -19,6 +19,8 @@ Var Rider
 Var Me
 Var hList
 Var hName
+Var Num
+Var hNum
 Name "CB500 mod pack for RIDE 5"
 OutFile "${OUT}"
 RequestExecutionLevel user
@@ -40,10 +42,10 @@ Page custom RiderPage RiderLeave
 !define NOTLISTED "I'm not on the list"
 !define SAVES "$LOCALAPPDATA\Ride5\Saved\SaveGames\RCPersonalPresets.sav"
 Function RiderPage
-  !insertmacro MUI_HEADER_TEXT "Are you one of these riders?" "If you are, you ride your own bike and number."
+  !insertmacro MUI_HEADER_TEXT "Are you one of these riders?" "If you are, you ride your own bike and number. If not, tell us your number."
   nsDialogs::Create 1018
   Pop $0
-  ${NSD_CreateLabel} 0 0 100% 28u "If your name is on the list, pick it. You then ride as yourself, and Michael Wellington (159) takes the computer rider's place. If it is not, leave this as it is and you ride the white 159."
+  ${NSD_CreateLabel} 0 0 100% 28u "If your name is on the list, pick it. You then ride as yourself with your number, and Michael Wellington (159) joins the grid. If it is not, leave this as it is and give your own number: it is painted on your bike."
   Pop $0
   ${NSD_CreateDropList} 0 34u 70% 160u ""
   Pop $hList
@@ -56,6 +58,14 @@ Function RiderPage
   ${NSD_CreateText} 0 72u 70% 13u "$Me"
   Pop $hName
   ${NSD_SetTextLimit} $hName 32
+  ${NSD_CreateLabel} 0 92u 100% 10u "Your race number, 1 to 999 (leave it empty for a random one):"
+  Pop $0
+  ${NSD_CreateNumber} 0 104u 20% 13u "$Num"
+  Pop $hNum
+  ${NSD_SetTextLimit} $hNum 3
+  ${If} $Rider != "${NOTLISTED}"
+    EnableWindow $hNum 0
+  ${EndIf}
   nsDialogs::Show
 FunctionEnd
 Function RiderPicked
@@ -63,8 +73,11 @@ Function RiderPicked
   ${NSD_GetText} $hList $1
   ${If} $1 != "${NOTLISTED}"
     ${NSD_SetText} $hName $1
+    ${NSD_SetText} $hNum ""
+    EnableWindow $hNum 0
   ${Else}
     ${NSD_SetText} $hName ""
+    EnableWindow $hNum 1
   ${EndIf}
 FunctionEnd
 Function RiderLeave
@@ -74,10 +87,21 @@ Function RiderLeave
     MessageBox MB_OK|MB_ICONINFORMATION "Type the name you want to race under."
     Abort
   ${EndIf}
+  ${NSD_GetText} $hNum $Num
+  ${If} $Rider == "${NOTLISTED}"
+  ${AndIf} $Num != ""
+    IntOp $0 $Num + 0
+    ${If} $0 < 1
+    ${OrIf} $0 = 159
+      MessageBox MB_OK|MB_ICONINFORMATION "Pick a number from 1 to 999, but not 159: that is Michael Wellington's."
+      Abort
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 Function .onInit
   !insertmacro Opt RIDER $Rider
   !insertmacro Opt NAME $Me
+  !insertmacro Opt NUMBER $Num
   ${If} $Rider == ""
     StrCpy $Rider "${NOTLISTED}"
   ${EndIf}
@@ -124,8 +148,11 @@ Section
   SetOutPath "$PLUGINSDIR\py"
   File /r "${PY}\*.*"
   SetOutPath "$PLUGINSDIR"
+  FileOpen $1 "$PLUGINSDIR\choice.txt" w
+  FileWriteUTF16LE /BOM $1 "$Rider$\r$\n$Me$\r$\n$Num$\r$\n"
+  FileClose $1
   DetailPrint "Building the mod from your game. This takes a few minutes..."
-  nsExec::ExecToLog '"$PLUGINSDIR\py\python.exe" -u "$PLUGINSDIR\pack\build_mod.py" "$INSTDIR" "$INSTDIR\BHRmod\build"'
+  nsExec::ExecToLog '"$PLUGINSDIR\py\python.exe" -u "$PLUGINSDIR\pack\build_mod.py" "$INSTDIR" "$INSTDIR\BHRmod\build" --choice "$PLUGINSDIR\choice.txt"'
   Pop $0
   ${If} $0 != "0"
     RMDir /r "$INSTDIR\BHRmod\build"
@@ -152,9 +179,7 @@ Section
   SetOutPath "$INSTDIR\BHRmod\season\py"
   File "${PYMIN}\*.*"
   SetOutPath "$INSTDIR\BHRmod"
-  FileOpen $1 "$INSTDIR\BHRmod\season\choice.txt" w
-  FileWriteUTF16LE /BOM $1 "$Rider$\r$\n$Me$\r$\n"
-  FileClose $1
+  CopyFiles /SILENT "$PLUGINSDIR\choice.txt" "$INSTDIR\BHRmod\season\choice.txt"
   DetailPrint "Adding the two seasons to your Race Creator competitions..."
   nsExec::ExecToLog '"$INSTDIR\BHRmod\season\py\python.exe" "$INSTDIR\BHRmod\season\season.py" add --choice "$INSTDIR\BHRmod\season\choice.txt"'
   Pop $0
