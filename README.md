@@ -11,6 +11,30 @@ A free, unofficial mod for RIDE 5 on Windows. It adds:
 
 ![The five circuits](images/dressed-tracks.jpg)
 
+## How real is it?
+
+### The riders
+
+Each rider's ability is based on their **2026 results**. British Historic Racing uses riders' best laps, and Bemsee uses their championship positions. The further down the order a rider finished, the slower they qualify and the less power and grip their bike has.
+
+The gaps are smaller than in real life, to keep the racing close. The order won't match the real results every time.
+
+### The bike
+
+The bike is modelled on a real 1990s Honda CB500 race bike:
+
+| | |
+| --- | --- |
+| Power | 47 hp at the wheel |
+| Weight | 160 kg wet |
+| Wheelbase | 1,430 mm |
+| Rake and trail | 27.33° and 113 mm |
+| Tyres | 110/70 front, 140/70 rear |
+| Gearing | 15/42 sprockets, 1.947 primary drive, standard six-speed gearbox |
+| Front brake | one disc |
+
+The shape follows photos of the real bike: two-cylinder engine, high-level exhaust, no clocks and no passenger footpegs. Brake strength is an estimate, based on similar light bikes.
+
 ## Install
 
 1. Start RIDE 5 once if you never have, then close it.
@@ -38,9 +62,9 @@ Share the installer or this page, **never the finished `.pak` file**, which cont
 
 Free, for private use, and not made or endorsed by Milestone, Honda, the circuits or the race clubs.
 
-## Riders
+## Riders' names
 
-Names, numbers and pace come from published race results. If you're in it and would rather not be, open an issue and you'll be taken out.
+Names, numbers and results come from published race results. If you're in it and would rather not be, open an issue and you'll be taken out.
 
 ## What's here
 
